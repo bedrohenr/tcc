@@ -4,12 +4,12 @@ def get_topology_dictionary(topo):
     para as tags source e target exigidas pelo Mapgl.
     """
     # topo = ArvoreTopo()
-    topo.build()
+    # topo.build()
     
     topology_map = {}
     port_counters = {} # Controla o incremento de portas por switch no Mininet
 
-    # print(topo.links(withKeys=True, withInfo=True))
+    print(topo.links(withKeys=True, withInfo=True))
 
     # links_sem_duplicados = list(dict.fromkeys(topo.links(withKeys=False)))
     # print(links_sem_duplicados)
