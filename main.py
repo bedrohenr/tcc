@@ -1,5 +1,5 @@
-from src.infraestrutura.mininet.topologia import ArvoreTopo
-from teste_fattree.fattree_topo_static import FatTreeTopo
+from src.infraestrutura.mininet.topo.topologia import ArvoreTopo
+from src.utils.temp.teste_fattree.fattree_topo_static import FatTreeTopo
 
 from src.infraestrutura import Infraestrutura
 from src.monitoramento import Monitoramento

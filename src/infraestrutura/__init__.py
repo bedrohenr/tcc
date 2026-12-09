@@ -1,4 +1,4 @@
-from src.infraestrutura.mininet.topologia import ArvoreTopo
+from src.infraestrutura.mininet.topo.topologia import ArvoreTopo
 from src.infraestrutura.mininet import MininetExt
 from src.infraestrutura.ryu import Ryu
 

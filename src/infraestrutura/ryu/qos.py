@@ -8,7 +8,6 @@ class GlobalQoSMeterApp(app_manager.RyuApp):
     BW_RATE = 15000
 
     def __init__(self, *args, **kwargs):
-        print(os.getcwd())
         super(GlobalQoSMeterApp, self).__init__(*args, **kwargs)
 
     @set_ev_cls(ofp_event.EventOFPSwitchFeatures, CONFIG_DISPATCHER)
@@ -56,7 +55,3 @@ class GlobalQoSMeterApp(app_manager.RyuApp):
         datapath.send_msg(flow_mod)
         
         self.logger.info(f"Meter 1 e regra global aplicados com sucesso no switch {dpid}!")
-
-
-if __name__ == "__main__":
-    print(os.getcwd())
