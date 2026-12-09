@@ -19,7 +19,7 @@ services:
       # Mapeamento do script automatizado de inicialização:
       - ./src/monitoramento/influxdb/init-buckets.sh:/docker-entrypoint-initdb.d/init-buckets.sh:ro
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8086/ping"]
+      test: ["CMD", "curl", "-f", "${INFLUXDB_URL}/ping"]
       interval: 10s
       timeout: 5s
       retries: 5
