@@ -2,21 +2,18 @@ from requests import get, exceptions
 from time import time
 from datetime import datetime, timezone
 
+from src.utils.env import env
 from src.utils.tratarRequisicao import tratarRequisicao
-from src.monitoramento.influxdb import InfluxDBHelper
 
 class ModuloProcessamento():
-    ROOT_URL = 'http://localhost:8080'
+    COLETA_BASE_URL = env['COLETA_BASE_URL']
+
     def __init__(self, influxdb):
         self.InfluxDB = influxdb
 
-    # Memória de estado anterior: {(dpid, port_no): (rx_bytes, timestamp)}
-    prevTX = {} # Up
-    prevRX = {} # Down
-
     # Get RX e TX das portas dos switches
     def collectPortData(self, dpid):
-        url = f"{self.ROOT_URL}/stats/port/{dpid}"
+        url = f"{self.COLETA_BASE_URL}/port/{dpid}"
 
         data = tratarRequisicao("get", url)
 
@@ -53,7 +50,7 @@ class ModuloProcessamento():
 
     # Coletando taxa de medidores
     def collectMeterData(self, dpid):
-        url = f"{self.ROOT_URL}/stats/meter/{dpid}"
+        url = f"{self.COLETA_BASE_URL}/meter/{dpid}"
 
         try:
             data = tratarRequisicao("get", url)
@@ -97,7 +94,7 @@ class ModuloProcessamento():
 
     # Coletando taxa de medidores
     def collectFlowData(self, dpid):
-        url = f"{self.ROOT_URL}/stats/flow/{dpid}"
+        url = f"{self.COLETA_BASE_URL}/flow/{dpid}"
 
         try:
             data = tratarRequisicao("get", url)

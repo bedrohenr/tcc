@@ -12,23 +12,27 @@ from mininet.node import RemoteController, OVSSwitch
 from mininet.cli import CLI
 from mininet.log import info
 
-from src.infraestrutura.mininet.topologia import ArvoreTopo
+from src.utils.env import env
 
 class MininetExt():
+    BANDWIDTH = int(env["MN_BANDWIDTH"])
+
+    RYU_IP = env["RYU_IP"]
+    RYU_PORT = int(env["RYU_PORT"])
+
     # Configs Ryu
-    RYU_IP='127.0.0.1'
-    RYU_PORT=6653
+    # RYU_IP='127.0.0.1'
+    # RYU_PORT=6653
 
     # Config Switch
     OVS13_PROTOCOL='OpenFlow13'
 
-    def __init__(self, bw, topo, test_mode):
-        self.bandwidth = bw
+    def __init__(self, topo, test_mode):
         self.topology = topo
         self.test_mode = test_mode
 
     def getRyu(self):
-        # Configuração do controlador Ryu na porta 6653
+        # Configuração do controlador Ryu
         return partial(
             RemoteController,
             ip=self.RYU_IP,
@@ -49,7 +53,7 @@ class MininetExt():
         # Configura o switch para usar sempre o OpenFlow 1.3
         ovs13Switch = self.getSwitchConfig()
 
-        link = custom(TCLink, bw=self.bandwidth, max_queue_size=50)
+        link = custom(TCLink, bw=self.BANDWIDTH, max_queue_size=50)
         # host = custom(CPULimitedHost, cpu=4)
 
         net = Mininet(
@@ -77,13 +81,13 @@ class MininetExt():
         hosts = net.hosts
 
         # Constantes para comunicacao de todos para todos (hosts)
-        PORT = 5001
-        MIN_DATA_SIZE = 1_000_000      # 10 MB
-        MAX_DATA_SIZE = 7_000_000     # 100 MB
-        PAUSA_MIN = 0.5                 # Segundos
-        PAUSA_MAX = 3.0                 # Segundos
-        MIN_BW = 500_000                # 500 Kbps               
-        MAX_BW = 5_000_000              # 5   Mbps
+        PORT = int(env["MN_IPERF_PORT"])
+        MIN_DATA_SIZE = int(env["MN_IPERF_MIN_DATA_SIZE"])
+        MAX_DATA_SIZE = int(env["MN_IPERF_MAX_DATA_SIZE"])
+        PAUSA_MIN = float(env["MN_IPERF_PAUSA_MIN"])
+        PAUSA_MAX = float(env["MN_IPERF_PAUSA_MAX"])
+        MIN_BW = int(env["MN_IPERF_BANDWIDTH_MIN"])               
+        MAX_BW = int(env["MN_IPERF_BANDWIDTH_MAX"])
         # BANDWIDTHS = [
         #     '100k', '200k', '300k', '400k', '500k', '600k', '700k', '800k', '900k',
         #     '1M',   '2M',   '3M',   '4M',   '5M'

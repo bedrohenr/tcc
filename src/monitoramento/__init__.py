@@ -3,19 +3,17 @@ import sys
 import subprocess
 from time import sleep
 
-from requests import post
-from json import dumps
-
-from src.utils.tratarRequisicao import tratarRequisicao
 from src.monitoramento.influxdb import InfluxDBHelper
-from src.utils.topologiaDict import get_topology_dictionary
 from src.monitoramento.modulo_processamento import ModuloProcessamento
+from src.utils.tratarRequisicao import tratarRequisicao
+from src.utils.topologiaDict import get_topology_dictionary
+from src.utils.env import env
 
 CONTROLLER_API_URL = "http://localhost:8080"
 
 class Monitoramento():
-    COLETA_LOG_FILE = 'src/monitoramento/logs/coleta.log'
-    VENV_PATH = '.venv'
+    COLETA_LOG_FILE = env["COLETA_LOG_FILE"]
+    VENV_PATH = env["VENV_PATH"]
 
     def __init__(self, topo):
         self.topo = topo

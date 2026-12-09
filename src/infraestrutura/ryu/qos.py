@@ -5,8 +5,10 @@ from ryu.ofproto import ofproto_v1_3
 
 class GlobalQoSMeterApp(app_manager.RyuApp):
     OFP_VERSIONS = [ofproto_v1_3.OFP_VERSION]
+    BW_RATE = 15000
 
     def __init__(self, *args, **kwargs):
+        print(os.getcwd())
         super(GlobalQoSMeterApp, self).__init__(*args, **kwargs)
 
     @set_ev_cls(ofp_event.EventOFPSwitchFeatures, CONFIG_DISPATCHER)
@@ -20,7 +22,7 @@ class GlobalQoSMeterApp(app_manager.RyuApp):
 
         # --- PASSO 1: Criar o Meter no Switch ---
         # Define a banda máxima (ex: 5000 kbps = 5 Mbps) com política de descarte (DROP)
-        bands = [parser.OFPMeterBandDrop(rate=15000, burst_size=50)]
+        bands = [parser.OFPMeterBandDrop(rate=self.BW_RATE, burst_size=50)]
         
         meter_mod = parser.OFPMeterMod(
             datapath=datapath,
@@ -54,3 +56,7 @@ class GlobalQoSMeterApp(app_manager.RyuApp):
         datapath.send_msg(flow_mod)
         
         self.logger.info(f"Meter 1 e regra global aplicados com sucesso no switch {dpid}!")
+
+
+if __name__ == "__main__":
+    print(os.getcwd())

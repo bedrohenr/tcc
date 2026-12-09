@@ -3,22 +3,19 @@ from os import getenv
 from influxdb_client import InfluxDBClient, Point
 from influxdb_client.client.write_api import SYNCHRONOUS
 
+from src.utils.env import env
+
 class InfluxDBHelper:
     PORTS_DATA_BUCKET="sdn_ports"
     METERS_DATA_BUCKET="sdn_meters"
     FLOW_DATA_BUCKET="sdn_flows"
 
-    def __init__(
-        self,
-        topo_dict, 
-        url="http://localhost:8086", 
-        token="5208d80fce61660a91651d355f54712f6a414f84b61da9289bcb678ce9e1aa0a", 
-        org="sdn_org", 
-    ):
+    url = env["INFLUXDB_URL"]
+    token = env["INFLUXDB_ADMIN_TOKEN"]
+    org = env["INFLUXDB_ORG"]
+
+    def __init__(self, topo_dict):
         self.topo_dict = topo_dict
-        self.url = url
-        self.token = token
-        self.org = org
         
         # Inicializa o cliente InfluxDB v2
         self.client = InfluxDBClient(
