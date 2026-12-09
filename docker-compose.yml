@@ -17,7 +17,7 @@ services:
       - influxdb_data:/var/lib/influxdb2
       - influxdb_config:/etc/influxdb2
       # Mapeamento do script automatizado de inicialização:
-      - ./src/monitoramento/influxdb/init-buckets.sh:/docker-entrypoint-initdb.d/init-buckets.sh:ro
+      - ./.docker/provisioning/init/init-buckets.sh:/docker-entrypoint-initdb.d/init-buckets.sh:ro
     healthcheck:
       test: ["CMD", "curl", "-f", "${INFLUXDB_URL}/ping"]
       interval: 10s
@@ -36,6 +36,8 @@ services:
         - GF_INSTALL_PLUGINS=vaduga-mapgl-panel
       volumes:
         - grafana_data:/var/lib/grafana
+        - ./.docker/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+        - ./.docker/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
       depends_on:
         influxdb:
           condition: service_healthy

@@ -1,0 +1,2739 @@
+{
+  "apiVersion": "dashboard.grafana.app/v2",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "ad98tnq",
+    "namespace": "default",
+    "uid": "da066286-8793-4f93-b34a-d4713e1dc784",
+    "resourceVersion": "1796348531762999",
+    "generation": 34,
+    "creationTimestamp": "2026-10-28T20:22:09Z",
+    "labels": {
+      "grafana.app/deprecatedInternalID": "3351412956946432"
+    },
+    "annotations": {
+      "grafana.app/createdBy": "user:dg2mdqly959fkc",
+      "grafana.app/saved-from-ui": "Grafana v13.2.3 (90ffed056f)",
+      "grafana.app/updatedBy": "user:dg2mdqly959fkc",
+      "grafana.app/updatedTimestamp": "2026-12-04T01:42:11Z"
+    }
+  },
+  "spec": {
+    "annotations": [
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "grafana",
+            "version": "v0",
+            "datasource": {
+              "name": "-- Grafana --"
+            },
+            "spec": {}
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "builtIn": true
+        }
+      }
+    ],
+    "cursorSync": "Off",
+    "editable": true,
+    "elements": {
+      "panel-10": {
+        "kind": "Panel",
+        "spec": {
+          "id": 10,
+          "title": "Ranking de Enlaces Ocupados (Upload)",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_bytes\")\n  |> derivative(unit: 1s, nonNegative: true)\n  |> map(fn: (r) => ({ r with _value: r._value * 8.0 }))\n  |> group(columns: [\"dpid\", \"port_no\"])\n  |> mean(column: \"_value\")\n  |> group()\n  // Cria uma coluna de texto amigável chamada \"enlace\" para servir de categoria no Bar chart\n  |> map(fn: (r) => ({\n      r with \n      enlace: \"Switch \" + string(v: r.dpid) + \" / Port: \" + string(v: r.port_no)\n    }))\n  |> sort(columns: [\"_value\"], desc: true)\n  |> limit(n: 5)"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.2.3",
+            "spec": {
+              "options": {
+                "barRadius": 0.1,
+                "barWidth": 0.9,
+                "colorByField": "_value",
+                "fullHighlight": false,
+                "groupWidth": 0.8,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "orientation": "auto",
+                "showValue": "auto",
+                "stacking": "none",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xField": "enlace",
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "continuous-YlRd"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 100,
+                    "gradientMode": "hue",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-12": {
+        "kind": "Panel",
+        "spec": {
+          "id": 12,
+          "title": "Volume de Pacotes Descartados",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_meters\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"meter_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"packet_band_count\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"meter_id\"] == \"${meter_id}\")\n  |> last()"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.2.3",
+            "spec": {
+              "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "#ad46ff"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-13": {
+        "kind": "Panel",
+        "spec": {
+          "id": 13,
+          "title": "Topologia",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  // Filtra a medição onde os dados de rede são gravados\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  // Agrupa por switch/host para obter valores únicos\n  |> group(columns: [\"dpid\"])\n  |> limit(n: 1)\n  // Renomeia ou mapeia para as colunas que o Mapgl reconhece\n  |> map(fn: (r) => ({\n      id: r[\"dpid\"],\n      title: r[\"dpid\"],\n      subTitle: \"Switch OpenFlow\",\n      mainStat: \"Ativo\"\n  }))\n  |> yield(name: \"nodes\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  // Filtra as métricas de porta ou de meter do OpenFlow\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\" or r[\"_measurement\"] == \"meter_stats\")\n  // Filtra o campo desejado (ex: bytes transmitidos ou pacotes descartados)\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_bytes\" or r[\"_field\"] == \"packet_band_count\")\n  // Janela de agregação por segundo para calcular a taxa (derivative)\n  |> aggregateWindow(every: 1s, fn: mean, createEmpty: false)\n  |> derivative(unit: 1s, nonNegative: true)\n  // Mantém as colunas de origem e destino do enlace\n  |> group(columns: [\"source\", \"target\"])\n  |> yield(name: \"edges\")"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "vaduga-mapgl-panel",
+            "version": "2.13.1",
+            "spec": {
+              "options": {
+                "basemap": {
+                  "config": {},
+                  "name": "",
+                  "type": "blank"
+                },
+                "common": {
+                  "focusNamespace": "",
+                  "hideDiagnostics": false,
+                  "isMeters": false,
+                  "isShowEdgeLabels": false,
+                  "isShowEdgeLegend": true,
+                  "isShowLegend": true,
+                  "isShowSwitcher": true,
+                  "jitterPoints": false,
+                  "locLabelName": "",
+                  "nsPrefix": "cmn"
+                },
+                "controls": {},
+                "dataLayers": [
+                  {
+                    "config": {
+                      "arcConfig": {
+                        "capacity": {
+                          "fixed": 1
+                        },
+                        "height": 0.5,
+                        "tiltIncrement": 7
+                      },
+                      "arcStyle": {
+                        "sideA": {
+                          "arrow": 0,
+                          "color": {
+                            "fixed": "dark-green"
+                          },
+                          "opacity": 0.4,
+                          "size": {
+                            "fixed": 5,
+                            "max": 20,
+                            "min": 5
+                          },
+                          "textConfig": {
+                            "fontSize": 14
+                          }
+                        },
+                        "sideB": {
+                          "arrow": 0,
+                          "color": {
+                            "fixed": "dark-green"
+                          },
+                          "opacity": 0.4,
+                          "size": {
+                            "fixed": 5,
+                            "max": 20,
+                            "min": 5
+                          },
+                          "textConfig": {
+                            "fontSize": 14
+                          }
+                        }
+                      },
+                      "edgeStyle": {
+                        "color": {
+                          "fixed": "dark-green"
+                        },
+                        "opacity": 0.4,
+                        "size": {
+                          "fixed": 5,
+                          "max": 20,
+                          "min": 5
+                        },
+                        "textConfig": {
+                          "fontSize": 14
+                        }
+                      },
+                      "showStat2": false,
+                      "style": {
+                        "color": {
+                          "fixed": "dark-green"
+                        },
+                        "opacity": 0.4,
+                        "size": {
+                          "fixed": 25,
+                          "max": 20,
+                          "min": 5
+                        },
+                        "textConfig": {
+                          "fontSize": 14
+                        },
+                        "useGroups": true
+                      }
+                    },
+                    "location": {
+                      "mode": "auto"
+                    },
+                    "name": "new markers layer",
+                    "optional": {
+                      "nsSeparator": "."
+                    },
+                    "type": "markers"
+                  }
+                ],
+                "isEditable": true,
+                "tooltip": {
+                  "mode": "details"
+                },
+                "view": {
+                  "allLayers": true,
+                  "id": "fit",
+                  "lat": 0,
+                  "lon": 0,
+                  "zoom": 15
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-14": {
+        "kind": "Panel",
+        "spec": {
+          "id": 14,
+          "title": "Topologia - Node Graph",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_bytes\")\n  |> filter(fn: (r) => exists r.source and exists r.target and exists r._value)\n  |> group(columns: [\"source\", \"target\"])\n  |> last()\n  |> map(fn: (r) => ({\n      id: r.source + \"->\" + r.target,\n      source: r.source,\n      target: r.target,\n      mainStat: float(v: r._value)\n  }))\n  |> group()\n  |> keep(columns: [\"id\", \"source\", \"target\", \"mainStat\"])"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "nodeGraph",
+            "version": "13.2.3",
+            "spec": {
+              "options": {
+                "edges": {},
+                "layoutAlgorithm": "layered",
+                "nodes": {},
+                "zoomMode": "cooperative"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-15": {
+        "kind": "Panel",
+        "spec": {
+          "id": 15,
+          "title": "Topologia - MapGL",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_bytes\")\n  |> filter(fn: (r) => exists r.source and exists r.target and exists r._value)\n  |> aggregateWindow(every: 5s, fn: mean, createEmpty: false)\n  |> derivative(unit: 1s, nonNegative: true)\n  |> group(columns: [\"source\", \"target\"])\n  |> last()\n  |> group()\n  |> map(fn: (r) => ({\n      edgeID: r.source + \"->\" + r.target,\n      vertexA: r.source,\n      vertexB: r.target,\n      _value: float(v: r._value)\n  }))\n  |> keep(columns: [\"edgeID\", \"vertexA\", \"vertexB\", \"_value\"])\n  |> yield(name: \"edges\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "vaduga-mapgl-panel",
+            "version": "2.13.1",
+            "spec": {
+              "options": {
+                "basemap": {
+                  "config": {
+                    "edgeRouting": "Splines",
+                    "layerSeparation": 60,
+                    "layoutDirection": "RL",
+                    "layoutEngine": "MSAGL",
+                    "nodeCards": false,
+                    "nodeSeparation": 40
+                  },
+                  "name": "Layer 0",
+                  "type": "blank"
+                },
+                "common": {
+                  "focusNamespace": "",
+                  "hideDiagnostics": false,
+                  "isMeters": false,
+                  "isShowEdgeLabels": false,
+                  "isShowEdgeLegend": true,
+                  "isShowLegend": true,
+                  "isShowSwitcher": true,
+                  "jitterPoints": false,
+                  "locLabelName": "",
+                  "nsPrefix": "cmn"
+                },
+                "controls": {},
+                "dataLayers": [
+                  {
+                    "config": {
+                      "arcConfig": {
+                        "capacity": {
+                          "fixed": 1
+                        },
+                        "height": 0.5,
+                        "tiltIncrement": 7
+                      },
+                      "arcStyle": {
+                        "sideA": {
+                          "arrow": 0,
+                          "color": {
+                            "fixed": "dark-green"
+                          },
+                          "opacity": 0.4,
+                          "size": {
+                            "fixed": 5,
+                            "max": 20,
+                            "min": 5
+                          },
+                          "textConfig": {
+                            "fontSize": 14
+                          }
+                        },
+                        "sideB": {
+                          "arrow": 0,
+                          "color": {
+                            "fixed": "dark-green"
+                          },
+                          "opacity": 0.4,
+                          "size": {
+                            "fixed": 5,
+                            "max": 20,
+                            "min": 5
+                          },
+                          "textConfig": {
+                            "fontSize": 14
+                          }
+                        }
+                      },
+                      "edgeStyle": {
+                        "color": {
+                          "fixed": "dark-green"
+                        },
+                        "opacity": 0.4,
+                        "size": {
+                          "fixed": 5,
+                          "max": 20,
+                          "min": 5
+                        },
+                        "textConfig": {
+                          "fontSize": 14
+                        }
+                      },
+                      "groups": [],
+                      "showStat2": false,
+                      "style": {
+                        "color": {
+                          "fixed": "dark-green"
+                        },
+                        "opacity": 0.4,
+                        "size": {
+                          "fixed": 25,
+                          "max": 20,
+                          "min": 5
+                        },
+                        "textConfig": {
+                          "fontSize": 14
+                        },
+                        "useGroups": true
+                      }
+                    },
+                    "locField": "vertexA",
+                    "location": {
+                      "mode": "auto"
+                    },
+                    "name": "new markers layer",
+                    "optional": {
+                      "edgeId": "edgeID",
+                      "nsSeparator": "."
+                    },
+                    "parField": "vertexA",
+                    "query": {
+                      "id": "byRefId",
+                      "options": "A"
+                    },
+                    "type": "markers"
+                  }
+                ],
+                "isEditable": true,
+                "tooltip": {
+                  "mode": "details"
+                },
+                "view": {
+                  "allLayers": true,
+                  "id": "fit",
+                  "lat": 0,
+                  "lon": 0,
+                  "zoom": 15
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-16": {
+        "kind": "Panel",
+        "spec": {
+          "id": 16,
+          "title": "Topologia da Rede",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_bytes\")\n  |> filter(fn: (r) => exists r.source and exists r.target and exists r._value)\n  |> filter(fn: (r) => not contains(value: r.target, set: [\"h1\", \"h2\", \"h3\", \"h4\"]))\n  |> aggregateWindow(every: 5s, fn: mean, createEmpty: false)\n  |> derivative(unit: 1s, nonNegative: true)\n  |> group(columns: [\"source\", \"target\"])\n  |> last()\n  //|> group()\n  |> map(fn: (r) => ({\n      edgeID: r.source + \"->\" + r.target,\n      vertexA: r.source,\n      vertexB: r.target,\n      metric: float(v: r._value)\n  }))\n  |> keep(columns: [\"edgeID\", \"vertexA\", \"vertexB\", \"metric\"])\n  |> group()\n  |> yield(name: \"edges\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "vaduga-mapgl-panel",
+            "version": "2.13.1",
+            "spec": {
+              "options": {
+                "basemap": {
+                  "config": {
+                    "edgeRouting": "Splines",
+                    "layerSeparation": 60,
+                    "layoutDirection": "BT",
+                    "layoutEngine": "MSAGL",
+                    "nodeCards": false,
+                    "nodeSeparation": 40
+                  },
+                  "name": "Layer 0",
+                  "type": "blank"
+                },
+                "common": {
+                  "focusNamespace": "",
+                  "hideDiagnostics": false,
+                  "isMeters": false,
+                  "isShowEdgeLabels": false,
+                  "isShowEdgeLegend": true,
+                  "isShowLegend": false,
+                  "isShowSwitcher": true,
+                  "jitterPoints": false,
+                  "locLabelName": "",
+                  "nsPrefix": "cmn"
+                },
+                "controls": {},
+                "dataLayers": [
+                  {
+                    "config": {
+                      "arcConfig": {
+                        "capacity": {
+                          "fixed": 1
+                        },
+                        "height": 0.5,
+                        "tiltIncrement": 7
+                      },
+                      "arcStyle": {
+                        "sideA": {
+                          "arrow": 0,
+                          "color": {
+                            "fixed": "light-blue"
+                          },
+                          "opacity": 0.4,
+                          "size": {
+                            "fixed": 5,
+                            "max": 20,
+                            "min": 5
+                          },
+                          "text": {
+                            "field": "",
+                            "fixed": "",
+                            "mode": "fixed"
+                          },
+                          "textConfig": {
+                            "fontSize": 14
+                          }
+                        },
+                        "sideB": {
+                          "arrow": 0,
+                          "color": {
+                            "fixed": "light-blue"
+                          },
+                          "opacity": 0.4,
+                          "size": {
+                            "fixed": 5,
+                            "max": 20,
+                            "min": 5
+                          },
+                          "textConfig": {
+                            "fontSize": 14
+                          }
+                        }
+                      },
+                      "edgeStyle": {
+                        "arrow": 1,
+                        "color": {
+                          "fixed": "dark-green"
+                        },
+                        "opacity": 0.4,
+                        "size": {
+                          "fixed": 5,
+                          "max": 20,
+                          "min": 5
+                        },
+                        "text": {
+                          "field": "edgeID",
+                          "fixed": "",
+                          "mode": "field"
+                        },
+                        "textConfig": {
+                          "fontSize": 14
+                        }
+                      },
+                      "groups": [
+                        {
+                          "color": "#8AB8FF",
+                          "iconName": "cisco/atm-switch",
+                          "label": "group 1",
+                          "svgTintMode": "canvasTint"
+                        }
+                      ],
+                      "showStat2": true,
+                      "style": {
+                        "color": {
+                          "fixed": "light-blue"
+                        },
+                        "opacity": 0,
+                        "size": {
+                          "fixed": 25,
+                          "max": 20,
+                          "min": 5
+                        },
+                        "text": {
+                          "field": "",
+                          "fixed": "",
+                          "mode": "field"
+                        },
+                        "textConfig": {
+                          "fontSize": 14
+                        },
+                        "useGroups": true
+                      }
+                    },
+                    "displayProperties": [],
+                    "isShowTooltip": true,
+                    "locField": "vertexA",
+                    "location": {
+                      "mode": "auto"
+                    },
+                    "name": "new markers layer",
+                    "optional": {
+                      "edgeId": "edgeID",
+                      "nsSeparator": "."
+                    },
+                    "parField": "vertexB",
+                    "query": {
+                      "id": "byRefId",
+                      "options": "A"
+                    },
+                    "type": "markers"
+                  }
+                ],
+                "isEditable": true,
+                "tooltip": {
+                  "mode": "details"
+                },
+                "view": {
+                  "allLayers": true,
+                  "id": "fit",
+                  "lastOnly": false,
+                  "lat": 0,
+                  "layer": "new markers layer",
+                  "lon": 0,
+                  "zoom": 15
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "light-blue"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    }
+                  },
+                  "fieldMinMax": false
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-18": {
+        "kind": "Panel",
+        "spec": {
+          "id": 18,
+          "title": "New panel",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_bytes\")\n  |> filter(fn: (r) => exists r.source and exists r.target and exists r._value)\n  //|> filter(fn: (r) => not contains(value: r.target, set: [\"h1\", \"h2\", \"h3\", \"h4\"]))\n  |> aggregateWindow(every: 5s, fn: mean, createEmpty: false)\n  |> derivative(unit: 1s, nonNegative: true)\n  |> group(columns: [\"source\", \"target\"])\n  |> last()\n  |> group()\n  |> map(fn: (r) => ({\n      source: string(v: r.source),\n      target: string(v: r.target),\n      _value: float(v: r._value)\n  }))\n  |> keep(columns: [\"source\", \"target\", \"_value\"])"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "volkovlabs-echarts-panel",
+            "version": "7.3.0",
+            "spec": {
+              "options": {
+                "baidu": {
+                  "callback": "bmapReady",
+                  "key": ""
+                },
+                "editor": {
+                  "format": "auto"
+                },
+                "editorMode": "visual",
+                "gaode": {
+                  "key": "",
+                  "plugin": "AMap.Scale,AMap.ToolBar"
+                },
+                "getOption": "const series = context.panel.data.series.map((s) => {\n  const sData = s.fields.find((f) => f.type === 'number').values.buffer || s.fields.find((f) => f.type === 'number').values;\n  const sTime = s.fields.find((f) => f.type === 'time').values.buffer || s.fields.find((f) => f.type === 'time').values;\n  \n  return {\n    name: s.refId,\n    type: 'line',\n    showSymbol: false,\n    areaStyle: {\n      opacity: 0.1,\n    },\n    lineStyle: {\n      width: 1,\n    },\n    data: sData.map((d, i) => [sTime[i], d.toFixed(2)]),\n  };\n});\n\n/**\n * Enable Data Zoom by default\n */\nsetTimeout(() => context.panel.chart.dispatchAction({\n  type: 'takeGlobalCursor',\n  key: 'dataZoomSelect',\n  dataZoomSelectActive: true,\n}), 500);\n\n/**\n * Update Time Range on Zoom\n */\ncontext.panel.chart.on('datazoom', function (params) {\n  const startValue = params.batch[0]?.startValue;\n  const endValue = params.batch[0]?.endValue;\n  locationService.partial({ from: startValue, to: endValue });\n});\n\nreturn {\n  backgroundColor: 'transparent',\n  tooltip: {\n    trigger: 'axis',\n  },\n  legend: {\n    left: '0',\n    bottom: '0',\n    data: context.panel.data.series.map((s) => s.refId),\n    textStyle: {\n      color: 'rgba(128, 128, 128, .9)',\n    },\n  },\n  toolbox: {\n    feature: {\n      dataZoom: {\n        yAxisIndex: 'none',\n        icon: {\n          zoom: 'path://',\n          back: 'path://',\n        },\n      },\n      saveAsImage: {},\n    }\n  },\n  xAxis: {\n    type: 'time',\n  },\n  yAxis: {\n    type: 'value',\n    min: 'dataMin',\n  },\n  grid: {\n    left: '2%',\n    right: '2%',\n    top: '2%',\n    bottom: 24,\n    containLabel: true,\n  },\n  series,\n};",
+                "google": {
+                  "callback": "gmapReady",
+                  "key": ""
+                },
+                "map": "none",
+                "renderer": "canvas",
+                "themeEditor": {
+                  "config": "{}",
+                  "name": "default"
+                },
+                "visualEditor": {
+                  "code": "const baseNodes = [\n  { name: 's1', category: 0, x: 300, y: 50 },\n  { name: 's2', category: 0, x: 150, y: 180 },\n  { name: 's3', category: 0, x: 450, y: 180 },\n  { name: 'h1', category: 1, x: 80, y: 310 },\n  { name: 'h2', category: 1, x: 220, y: 310 },\n  { name: 'h3', category: 1, x: 380, y: 310 },\n  { name: 'h4', category: 1, x: 520, y: 310 },\n];\n\nconst seriesList = context?.panel?.data?.series ?? [];\nconst frame = seriesList[0];\nconst links = [];\nconst nodeNames = new Set(baseNodes.map((n) => n.name));\nconst nodes = [...baseNodes];\n\nif (frame && frame.fields) {\n  const srcField = frame.fields.find((f) => f.name === 'source');\n  const dstField = frame.fields.find((f) => f.name === 'target');\n  const valField = frame.fields.find((f) => f.name === '_value');\n\n  if (srcField && dstField && valField) {\n    const count = valField.values.length;\n\n    for (let i = 0; i < count; i++) {\n      const src = String(srcField.values.get(i) ?? '').trim();\n      const dst = String(dstField.values.get(i) ?? '').trim();\n      const val = Number(valField.values.get(i) ?? 0);\n\n      if (!src || !dst) continue;\n\n      if (!nodeNames.has(src)) {\n        nodeNames.add(src);\n        nodes.push({ name: src, category: 0, x: 300, y: 120 });\n      }\n      if (!nodeNames.has(dst)) {\n        nodeNames.add(dst);\n        nodes.push({ name: dst, category: 0, x: 300, y: 240 });\n      }\n\n      links.push({\n        source: src,\n        target: dst,\n        value: Number.isFinite(val) ? val : 0,\n        lineStyle: {\n          width: Math.min(8, Math.max(2, 2 + (Number.isFinite(val) ? val : 0) / 20_000_000)),\n          color: val > 50_000_000 ? '#e02f44' : '#5794f2',\n        },\n      });\n    }\n  }\n}\n\nreturn {\n  tooltip: {\n    trigger: 'item',\n    formatter: (params) => {\n      if (params.dataType === 'edge') {\n        return `${params.data.source} → ${params.data.target}<br/>Taxa: ${params.data.value} B/s`;\n      }\n      return `Nó: ${params.name}`;\n    },\n  },\n  legend: [{ data: ['Switch', 'Host'] }],\n  series: [\n    {\n      type: 'graph',\n      layout: 'none',\n      roam: true,\n      label: { show: true, position: 'bottom' },\n      edgeSymbol: ['circle', 'arrow'],\n      edgeSymbolSize: [4, 10],\n      categories: [{ name: 'Switch' }, { name: 'Host' }],\n      data: nodes,\n      links: links,\n      lineStyle: {\n        opacity: 0.9,\n        curveness: 0,\n      },\n    },\n  ],\n};",
+                  "dataset": [],
+                  "series": []
+                }
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-19": {
+        "kind": "Panel",
+        "spec": {
+          "id": 19,
+          "title": "mapgl test data",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "grafana-testdata-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg5hidyearn5sb"
+                      },
+                      "spec": {
+                        "csvContent": "edgeID,vertexA,vertexB,metric\ns1-s2,s1,s2,204.5\ns1-s3,s1,s3,168.0\ns2-h1,s2,h1,45.2\nh1-s2,h1,s2,31.8\ns2-h2,s2,h2,31.8\nh2-s2,h2,s2,31.8\ns3-h3,s3,h3,62.4\nh3-s3,h3,s3,62.4\ns3-h4,s3,h4,19.1\nh4-s3,h4,s3,19.1",
+                        "scenarioId": "csv_content"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "vaduga-mapgl-panel",
+            "version": "2.13.1",
+            "spec": {
+              "options": {
+                "basemap": {
+                  "config": {
+                    "edgeRouting": "Splines",
+                    "layerSeparation": 60,
+                    "layoutDirection": "BT",
+                    "layoutEngine": "MSAGL",
+                    "nodeCards": false,
+                    "nodeSeparation": 40
+                  },
+                  "name": "Layer 0",
+                  "type": "blank"
+                },
+                "common": {
+                  "focusNamespace": "",
+                  "hideDiagnostics": false,
+                  "isMeters": false,
+                  "isShowEdgeLabels": false,
+                  "isShowEdgeLegend": true,
+                  "isShowLegend": true,
+                  "isShowSwitcher": true,
+                  "jitterPoints": false,
+                  "locLabelName": "",
+                  "nsPrefix": "cmn"
+                },
+                "controls": {},
+                "dataLayers": [
+                  {
+                    "config": {
+                      "arcConfig": {
+                        "capacity": {
+                          "fixed": 1
+                        },
+                        "height": 0.5,
+                        "tiltIncrement": 7
+                      },
+                      "arcStyle": {
+                        "sideA": {
+                          "arrow": 0,
+                          "color": {
+                            "fixed": "dark-green"
+                          },
+                          "opacity": 0.4,
+                          "size": {
+                            "fixed": 5,
+                            "max": 20,
+                            "min": 5
+                          },
+                          "textConfig": {
+                            "fontSize": 14
+                          }
+                        },
+                        "sideB": {
+                          "arrow": 0,
+                          "color": {
+                            "fixed": "dark-green"
+                          },
+                          "opacity": 0.4,
+                          "size": {
+                            "fixed": 5,
+                            "max": 20,
+                            "min": 5
+                          },
+                          "textConfig": {
+                            "fontSize": 14
+                          }
+                        }
+                      },
+                      "edgeStyle": {
+                        "color": {
+                          "fixed": "dark-green"
+                        },
+                        "opacity": 0.4,
+                        "size": {
+                          "fixed": 5,
+                          "max": 20,
+                          "min": 5
+                        },
+                        "textConfig": {
+                          "fontSize": 14
+                        }
+                      },
+                      "showStat2": false,
+                      "style": {
+                        "color": {
+                          "fixed": "dark-green"
+                        },
+                        "opacity": 0.4,
+                        "size": {
+                          "fixed": 25,
+                          "max": 20,
+                          "min": 5
+                        },
+                        "textConfig": {
+                          "fontSize": 14
+                        },
+                        "useGroups": true
+                      }
+                    },
+                    "locField": "vertexA",
+                    "location": {
+                      "mode": "auto"
+                    },
+                    "name": "new markers layer",
+                    "optional": {
+                      "edgeId": "edgeID",
+                      "nsSeparator": "."
+                    },
+                    "parField": "vertexB",
+                    "query": {
+                      "id": "byRefId",
+                      "options": "A"
+                    },
+                    "type": "markers"
+                  }
+                ],
+                "isEditable": true,
+                "tooltip": {
+                  "mode": "details"
+                },
+                "view": {
+                  "allLayers": true,
+                  "id": "fit",
+                  "lat": 0,
+                  "lon": 0,
+                  "zoom": 15
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "id": 2,
+          "title": "Packets Per Second - Switch ${dpid} Port ${port_no}",
+          "description": "Taxa de pacotes por segundo",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "import \"experimental\"\n\nrx_pps = from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"rx_packets\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"port_no\"] == \"${port_no}\")\n  |> derivative(unit: 1s, nonNegative: true)\n  |> map(fn: (r) => ({ r with _field: \"Download (RX)\" }))\n\ntx_pps = from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_packets\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"port_no\"] == \"${port_no}\")\n  |> derivative(unit: 1s, nonNegative: true)\n  |> map(fn: (r) => ({ r with _field: \"Upload (TX)\"}))\n\nunion(tables: [rx_pps, tx_pps])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.2.3",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic",
+                    "seriesBy": "max"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.9,
+                    "drawStyle": "line",
+                    "fillOpacity": 50,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 2,
+                    "pointSize": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "always",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Upload (TX) {dpid=\"2\", port_no=\"2\"}"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "yellow",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Download (RX) {dpid=\"2\", port_no=\"2\"}"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-20": {
+        "kind": "Panel",
+        "spec": {
+          "id": 20,
+          "title": "Topologia da Rede MERGE",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "tx = from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_bytes\")\n  |> filter(fn: (r) => exists r.source and exists r.target and exists r._value)\n  |> aggregateWindow(every: 5s, fn: mean, createEmpty: false)\n  |> derivative(unit: 1s, nonNegative: true)\n  |> group(columns: [\"source\", \"target\"])\n  |> last()\n  |> map(fn: (r) => ({\n      direction: \"tx\",\n      edgeID: string(v: r.source) + \"->\" + string(v: r.target),\n      vertexA: string(v: r.source),\n      vertexB: string(v: r.target),\n      metric: float(v: r._value)\n  }))\n  |> keep(columns: [\"direction\", \"edgeID\", \"vertexA\", \"vertexB\", \"metric\"])\n\nrx = from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"rx_bytes\")\n  |> filter(fn: (r) => exists r.source and exists r.target and exists r._value)\n  |> aggregateWindow(every: 5s, fn: mean, createEmpty: false)\n  |> derivative(unit: 1s, nonNegative: true)\n  |> group(columns: [\"source\", \"target\"])\n  |> last()\n  |> map(fn: (r) => ({\n      direction: \"rx\",\n      edgeID: string(v: r.target) + \"->\" + string(v: r.source),\n      vertexA: string(v: r.target),\n      vertexB: string(v: r.source),\n      metric: float(v: r._value)\n  }))\n  |> keep(columns: [\"direction\", \"edgeID\", \"vertexA\", \"vertexB\", \"metric\"])\n\nunion(tables: [tx, rx])\n  |> group()\n  |> yield(name: \"edges\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "vaduga-mapgl-panel",
+            "version": "2.13.1",
+            "spec": {
+              "options": {
+                "basemap": {
+                  "config": {
+                    "edgeRouting": "Splines",
+                    "layerSeparation": 60,
+                    "layoutDirection": "BT",
+                    "layoutEngine": "MSAGL",
+                    "nodeCards": false,
+                    "nodeSeparation": 60
+                  },
+                  "name": "Layer 0",
+                  "type": "blank"
+                },
+                "common": {
+                  "focusNamespace": "",
+                  "hideDiagnostics": false,
+                  "isMeters": false,
+                  "isShowEdgeLabels": false,
+                  "isShowEdgeLegend": true,
+                  "isShowLegend": false,
+                  "isShowSwitcher": true,
+                  "jitterPoints": false,
+                  "locLabelName": "",
+                  "nsPrefix": "cmn"
+                },
+                "controls": {},
+                "dataLayers": [
+                  {
+                    "config": {
+                      "arcConfig": {
+                        "capacity": {
+                          "fixed": 1
+                        },
+                        "height": 0.5,
+                        "tiltIncrement": 7
+                      },
+                      "arcStyle": {
+                        "sideA": {
+                          "arrow": 0,
+                          "color": {
+                            "fixed": "light-blue"
+                          },
+                          "opacity": 0.4,
+                          "size": {
+                            "fixed": 5,
+                            "max": 20,
+                            "min": 5
+                          },
+                          "text": {
+                            "field": "",
+                            "fixed": "",
+                            "mode": "fixed"
+                          },
+                          "textConfig": {
+                            "fontSize": 14
+                          }
+                        },
+                        "sideB": {
+                          "arrow": 0,
+                          "color": {
+                            "fixed": "light-blue"
+                          },
+                          "opacity": 0.4,
+                          "size": {
+                            "fixed": 5,
+                            "max": 20,
+                            "min": 5
+                          },
+                          "textConfig": {
+                            "fontSize": 14
+                          }
+                        }
+                      },
+                      "edgeStyle": {
+                        "arrow": 1,
+                        "color": {
+                          "fixed": "light-blue"
+                        },
+                        "opacity": 0.4,
+                        "size": {
+                          "fixed": 5,
+                          "max": 20,
+                          "min": 5
+                        },
+                        "text": {
+                          "field": "edgeID",
+                          "fixed": "",
+                          "mode": "field"
+                        },
+                        "textConfig": {
+                          "fontSize": 14
+                        }
+                      },
+                      "groups": [
+                        {
+                          "color": "#5794F2",
+                          "iconName": "",
+                          "label": "group 1",
+                          "overrides": [],
+                          "svgTintMode": "none"
+                        }
+                      ],
+                      "showStat2": true,
+                      "style": {
+                        "arcOptions": {
+                          "barWidthFactor": 1,
+                          "gradient": true,
+                          "segments": 1
+                        },
+                        "arcs": [],
+                        "color": {
+                          "fixed": "light-blue"
+                        },
+                        "opacity": 0.9,
+                        "size": {
+                          "fixed": 25,
+                          "max": 20,
+                          "min": 5
+                        },
+                        "text": {
+                          "field": "",
+                          "fixed": "",
+                          "mode": "field"
+                        },
+                        "textConfig": {
+                          "fontSize": 14
+                        },
+                        "useGroups": false
+                      }
+                    },
+                    "displayProperties": [],
+                    "isShowTooltip": true,
+                    "locField": "vertexA",
+                    "location": {
+                      "mode": "auto"
+                    },
+                    "name": "new markers layer",
+                    "optional": {
+                      "edgeId": "edgeID",
+                      "nsSeparator": "."
+                    },
+                    "parField": "vertexB",
+                    "query": {
+                      "id": "byRefId",
+                      "options": "A"
+                    },
+                    "type": "markers"
+                  }
+                ],
+                "isEditable": true,
+                "tooltip": {
+                  "mode": "details"
+                },
+                "view": {
+                  "allLayers": true,
+                  "id": "fit",
+                  "lastOnly": false,
+                  "lat": 0,
+                  "layer": "new markers layer",
+                  "lon": 0,
+                  "zoom": 15
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "light-blue"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    }
+                  },
+                  "fieldMinMax": false
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-3": {
+        "kind": "Panel",
+        "spec": {
+          "id": 3,
+          "title": "Vazão de Upload/Download - Switch ${dpid} Porta ${port_no}",
+          "description": "Vazão cálculada do switch selecionado",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "tx = from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_bytes\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"port_no\"] == \"${port_no}\")\n  // Calcula a taxa de variação por segundo (bytes por segundo)\n  |> derivative(unit: 1s, nonNegative: true)\n  // Converte de Bytes para bits (* 8)\n  |> map(fn: (r) => ({ r with _value: r._value * 8.0 }))\n  // Opcional: Agrega dinamicamente de acordo com o intervalo do gráfico do Grafana\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n\nrx = from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"rx_bytes\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"port_no\"] == \"${port_no}\")\n  // Calcula a taxa de variação por segundo (bytes por segundo)\n  |> derivative(unit: 1s, nonNegative: true)\n  // Converte de Bytes para bits (* 8)\n  |> map(fn: (r) => ({ r with _value: r._value * 8.0 }))\n  // Opcional: Agrega dinamicamente de acordo com o intervalo do gráfico do Grafana\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n\nunion(tables: [tx, rx])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.2.3",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "percentage",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 6,
+                        "color": "red"
+                      },
+                      {
+                        "value": 40,
+                        "color": "#EAB839"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic",
+                    "seriesBy": "max"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.9,
+                    "drawStyle": "line",
+                    "fillOpacity": 50,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 2,
+                    "pointSize": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "always",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "rx_bytes {dpid=\"3\", port_no=\"1\"}"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "orange",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "tx_bytes {dpid=\"3\", port_no=\"1\"}"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "id": 4,
+          "title": "Tamanho médio dos Pacotes Recebidos",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "bytes = from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"rx_bytes\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"port_no\"] == \"${port_no}\")\n  |> derivative(unit: 1s, nonNegative: true)\n\npackets = from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"rx_packets\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"port_no\"] == \"${port_no}\")\n  |> derivative(unit: 1s, nonNegative: true)\n\njoin(tables: {b: bytes, p: packets}, on: [\"_time\", \"dpid\", \"port_no\"])\n  |> map(fn: (r) => ({\n      _time: r._time,\n      _value: if r._value_p > 0.0 then (r._value_b / r._value_p) else 0.0,\n      _field: \"Tamanho Médio (Bytes)\"\n    }))\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.2.3",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "percentage",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 40,
+                        "color": "#EAB839"
+                      },
+                      {
+                        "value": 60,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "continuous-GrYlRd",
+                    "seriesBy": "last"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 17,
+                    "gradientMode": "scheme",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 2,
+                    "pointSize": 3,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5,
+          "title": "Volume Total Download em MB",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"rx_bytes\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"port_no\"] == \"${port_no}\")\n  // Pega a diferença entre o valor final e o inicial no intervalo selecionado\n  |> spread()\n  // Converte de Bytes para Megabytes (MB)\n |> map(fn: (r) => ({ r with _value: r._value / 1024 / 1024, _field: \"Total Transferido (MB)\" }))"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.2.3",
+            "spec": {
+              "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "#ad46ff"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-6": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6,
+          "title": "Volume Total Upload em MB",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_bytes\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"port_no\"] == \"${port_no}\")\n  // Pega a diferença entre o valor final e o inicial no intervalo selecionado\n  |> spread()\n  // Converte de Bytes para Megabytes (MB)\n |> map(fn: (r) => ({ r with _value: r._value / 1024 / 1024, _field: \"Total Transferido (MB)\" }))"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.2.3",
+            "spec": {
+              "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "#ad46ff"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-7": {
+        "kind": "Panel",
+        "spec": {
+          "id": 7,
+          "title": "Tamanho médio dos Pacotes Enviados",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "bytes = from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_bytes\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"port_no\"] == \"${port_no}\")\n  |> derivative(unit: 1s, nonNegative: true)\n\npackets = from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"tx_packets\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"port_no\"] == \"${port_no}\")\n  |> derivative(unit: 1s, nonNegative: true)\n\njoin(tables: {b: bytes, p: packets}, on: [\"_time\", \"dpid\", \"port_no\"])\n  |> map(fn: (r) => ({\n      _time: r._time,\n      _value: if r._value_p > 0.0 then (r._value_b / r._value_p) else 0.0,\n      _field: \"Tamanho Médio (Bytes)\"\n    }))\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.2.3",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "percentage",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 40,
+                        "color": "#EAB839"
+                      },
+                      {
+                        "value": 60,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "continuous-GrYlRd",
+                    "seriesBy": "last"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 17,
+                    "gradientMode": "scheme",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 2,
+                    "pointSize": 3,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-8": {
+        "kind": "Panel",
+        "spec": {
+          "id": 8,
+          "title": "Monitor de Descarte de Pacotes em MB",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_meters\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"meter_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"byte_band_count\")\n  |> filter(fn: (r) => r[\"dpid\"] == \"${dpid}\" and r[\"meter_id\"] == \"${meter_id}\")\n  |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false)\n  |> map(fn: (r) => ({ r with _value: float(v: r._value) / 1048576.0 }))\n  |> yield(name: \"megabytes\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.2.3",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "continuous-BlYlRd",
+                    "seriesBy": "last"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 19,
+                    "gradientMode": "scheme",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "never",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-9": {
+        "kind": "Panel",
+        "spec": {
+          "id": 9,
+          "title": "Ranking de Enlaces Ocupados (Download)",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "fg2mdstk957uoc"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"sdn_ports\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r[\"_measurement\"] == \"port_stats\")\n  |> filter(fn: (r) => r[\"_field\"] == \"rx_bytes\")\n  |> derivative(unit: 1s, nonNegative: true)\n  |> map(fn: (r) => ({ r with _value: r._value * 8.0 }))\n  |> group(columns: [\"dpid\", \"port_no\"])\n  |> mean(column: \"_value\")\n  |> group()\n  // Cria uma coluna de texto amigável chamada \"enlace\" para servir de categoria no Bar chart\n  |> map(fn: (r) => ({\n      r with \n      enlace: \"Switch \" + string(v: r.dpid) + \" / Port: \" + string(v: r.port_no)\n    }))\n  |> sort(columns: [\"_value\"], desc: true)\n  |> limit(n: 5)"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "13.2.3",
+            "spec": {
+              "options": {
+                "barRadius": 0.1,
+                "barWidth": 0.9,
+                "colorByField": "_value",
+                "fullHighlight": false,
+                "groupWidth": 0.8,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "orientation": "auto",
+                "showValue": "auto",
+                "stacking": "none",
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                },
+                "xField": "enlace",
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 0
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "continuous-YlRd"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 100,
+                    "gradientMode": "hue",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "kind": "RowsLayout",
+      "spec": {
+        "rows": [
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "Métricas do Switch ${dpid} / Port ${port_no}",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 7,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-5"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 7,
+                        "y": 0,
+                        "width": 17,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-3"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 5,
+                        "width": 7,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-6"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 10,
+                        "width": 12,
+                        "height": 6,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-7"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 10,
+                        "width": 12,
+                        "height": 6,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-4"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 16,
+                        "width": 24,
+                        "height": 7,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-2"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 23,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-16"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 23,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-14"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 31,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-20"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 31,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-18"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 39,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-13"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 39,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-19"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 47,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-15"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": "Métricas Globais",
+              "collapse": false,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-9"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 0,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-10"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 8,
+                        "width": 17,
+                        "height": 6,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-8"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 17,
+                        "y": 8,
+                        "width": 7,
+                        "height": 6,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-12"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "links": [],
+    "liveNow": false,
+    "preload": false,
+    "tags": [],
+    "timeSettings": {
+      "timezone": "browser",
+      "from": "now-5m",
+      "to": "now",
+      "autoRefresh": "5s",
+      "autoRefreshIntervals": [
+        "5s",
+        "10s",
+        "30s",
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "2h",
+        "1d"
+      ],
+      "hideTimepicker": false,
+      "fiscalYearStartMonth": 0
+    },
+    "title": "Main",
+    "variables": [
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "dpid",
+          "current": {
+            "text": "2",
+            "value": "2"
+          },
+          "label": "Switch DPID",
+          "hide": "dontHide",
+          "refresh": "onDashboardLoad",
+          "skipUrlSync": false,
+          "description": "DPID do Switch",
+          "query": {
+            "kind": "DataQuery",
+            "group": "influxdb",
+            "version": "v0",
+            "datasource": {
+              "name": "fg2mdstk957uoc"
+            },
+            "spec": {
+              "query": "import \"influxdata/influxdb/v1\"\nv1.tagValues(\n  bucket: \"sdn_ports\",\n  tag: \"dpid\"\n)"
+            }
+          },
+          "regex": "",
+          "regexApplyTo": "value",
+          "sort": "disabled",
+          "definition": "import \"influxdata/influxdb/v1\"\nv1.tagValues(\n  bucket: \"sdn_ports\",\n  tag: \"dpid\"\n)",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "port_no",
+          "current": {
+            "text": "2",
+            "value": "2"
+          },
+          "label": "Switch Port",
+          "hide": "dontHide",
+          "refresh": "onDashboardLoad",
+          "skipUrlSync": false,
+          "description": "Porta do switch selecionado",
+          "query": {
+            "kind": "DataQuery",
+            "group": "influxdb",
+            "version": "v0",
+            "datasource": {
+              "name": "fg2mdstk957uoc"
+            },
+            "spec": {
+              "query": "import \"influxdata/influxdb/v1\"\nv1.tagValues(\n  bucket: \"sdn_ports\",\n  tag: \"port_no\",\n  predicate: (r) => r.dpid == \"${dpid}\"\n)"
+            }
+          },
+          "regex": "",
+          "regexApplyTo": "value",
+          "sort": "disabled",
+          "definition": "import \"influxdata/influxdb/v1\"\nv1.tagValues(\n  bucket: \"sdn_ports\",\n  tag: \"port_no\",\n  predicate: (r) => r.dpid == \"${dpid}\"\n)",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "meter_id",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "label": "Medidor ID",
+          "hide": "dontHide",
+          "refresh": "onDashboardLoad",
+          "skipUrlSync": false,
+          "description": "Identificador do Medidor instalado",
+          "query": {
+            "kind": "DataQuery",
+            "group": "influxdb",
+            "version": "v0",
+            "datasource": {
+              "name": "fg2mdstk957uoc"
+            },
+            "spec": {
+              "query": "import \"influxdata/influxdb/v1\"\nv1.tagValues(bucket: \"sdn_meters\", tag: \"meter_id\")"
+            }
+          },
+          "regex": "",
+          "regexApplyTo": "value",
+          "sort": "disabled",
+          "definition": "import \"influxdata/influxdb/v1\"\nv1.tagValues(bucket: \"sdn_meters\", tag: \"meter_id\")",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": true
+        }
+      }
+    ],
+    "preferences": {
+      "layout": {
+        "kind": "GridLayout",
+        "spec": {
+          "items": []
+        }
+      }
+    }
+  }
+}
