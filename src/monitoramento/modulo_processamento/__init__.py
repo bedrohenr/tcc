@@ -7,7 +7,8 @@ from src.monitoramento.influxdb import InfluxDBHelper
 
 class ModuloProcessamento():
     ROOT_URL = 'http://localhost:8080'
-    InfluxDB = InfluxDBHelper()
+    def __init__(self, influxdb):
+        self.InfluxDB = influxdb
 
     # Memória de estado anterior: {(dpid, port_no): (rx_bytes, timestamp)}
     prevTX = {} # Up

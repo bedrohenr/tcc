@@ -7,23 +7,28 @@ from requests import post
 from json import dumps
 
 from src.utils.tratarRequisicao import tratarRequisicao
+from src.monitoramento.influxdb import InfluxDBHelper
+from src.utils.topologiaDict import get_topology_dictionary
 from src.monitoramento.modulo_processamento import ModuloProcessamento
 
 CONTROLLER_API_URL = "http://localhost:8080"
 
 class Monitoramento():
-    MODULO_PROCESSAMENTO = ModuloProcessamento()
     COLETA_LOG_FILE = 'src/monitoramento/logs/coleta.log'
     VENV_PATH = '.venv'
+
+    def __init__(self, topo):
+        self.topo = topo
+        self.topo_dict = get_topology_dictionary(self.topo)
+
+        influxdb = InfluxDBHelper(self.topo_dict)
+        self.MODULO_PROCESSAMENTO = ModuloProcessamento(influxdb)
 
     process = None
     log = None
 
     medidoresInstalados = False
     regrasInstaladas = False
-
-    def __init__(self, topo):
-        self.topo = topo
 
     # Retorna o DPID em base 10
     def getDPID(self, switch):

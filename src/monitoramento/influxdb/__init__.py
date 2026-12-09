@@ -9,11 +9,13 @@ class InfluxDBHelper:
     FLOW_DATA_BUCKET="sdn_flows"
 
     def __init__(
-        self, 
+        self,
+        topo_dict, 
         url="http://localhost:8086", 
         token="5208d80fce61660a91651d355f54712f6a414f84b61da9289bcb678ce9e1aa0a", 
         org="sdn_org", 
     ):
+        self.topo_dict = topo_dict
         self.url = url
         self.token = token
         self.org = org
@@ -29,10 +31,16 @@ class InfluxDBHelper:
         self.write_api = self.client.write_api(write_options=SYNCHRONOUS)
 
     def write_ports_data(self, dpid, port_no, rx_bytes, tx_bytes, rx_packets, tx_packets, rx_dropped, tx_dropped, rx_errors, tx_errors, timestamp):
+        print(self.topo_dict)
+        print('dpid: ', dpid, ', port_no: ', port_no)
+        link_info = self.topo_dict[dpid][port_no]
+        print(link_info)
         point = (
             Point("port_stats")
             .tag("dpid", f"{dpid}")                 # DPID
             .tag("port_no", f"{port_no}")           # Número da porta no switch
+            .tag("source", link_info["source"])     # Resolve para "s?" ou "h?"
+            .tag("target", link_info["target"])     # Resolve para "s?" ou "h?"
             .field("rx_bytes", int(rx_bytes))       # Total acumulado de bytes recebidos
             .field("tx_bytes", int(tx_bytes))       # Total acumulado de bytes transmitidos
             .field("rx_packets", int(rx_packets))   # Total acumulado de pacotes recebidos
